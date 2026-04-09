@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <base target="_top">
+    <!--- ARCHIVO CSS ----->
+    <?!= HtmlService.createHtmlOutputFromFile('Stylesheet').getContent(); ?>
+    <?!= HtmlService.createHtmlOutputFromFile('javascript').getContent(); ?>
+  </head>
+  <body>
+    <title>OPCIONES</title>
+    
+    <div id='contenedorEstilos'>
+
+
+    </div>
+
+    <button onclick="agregarEstilo()">AGREGAR ESTILO</button><br><br>
+
+    <button onclick="borrarE()">Borra Estilo</button>
+    <button onclick="borrarT()">Borrar Todo</button>
+    <button onclick="borrarAllPropierties()">Borrar Todo Lista</button>
+  </body>
+</html>

@@ -1,0 +1,265 @@
+ <script>
+  //VARIABLES
+  let estiloActual = 3;
+
+  //FUNCION DE INICIO
+  window.onload = function () {
+    google.script.run
+      .withSuccessHandler(function(obj){
+
+        console.log('INICIO FUNCION WINDOWS')
+        console.log(obj)
+        let claves = Object.keys(obj).sort()
+        console.log(claves)
+        
+        claves.forEach(propiedad => {
+          //comprobar los tipos de propiedades
+          let num = propiedad.slice(10);
+          if(!document.getElementById('contenedor'+num)) {
+            console.log('el numero es: '+num)
+            console.log(propiedad)
+            agregarEstilo(num);
+          }
+
+          //actualizar el numero del estilo actual
+          if(num > estiloActual) {
+            estiloActual = num;
+          }
+          aplicarEstilosWindow(propiedad, obj);
+      })
+    }).guardarEstilosWindows();
+  }
+
+  function aplicarEstilosWindow(propiedad, obj) {
+
+    let botones = document.getElementsByClassName('estilo'+propiedad.slice(10));
+
+    if(propiedad.slice(0,10) == 'colorFondo') {
+      Array.from(botones).forEach(boton =>{
+        boton.style.backgroundColor = obj[propiedad]
+      })
+
+    } else if(propiedad.slice(0,10) == 'colorLetra') {
+
+      Array.from(botones).forEach(boton =>{
+        boton.style.color = obj[propiedad]
+      })
+    } else if (propiedad.slice(0,10) == 'BordeSupCO') {
+      Array.from(botones).forEach(boton =>{
+        boton.style.borderTopColor = obj[propiedad]
+      })
+
+    } else if (propiedad.slice(0,10) == 'BordeSupST') {
+      Array.from(botones).forEach(boton =>{
+        boton.style.borderTopStyle = ObtenerEstiloBorde(obj[propiedad])
+        boton.style.borderTopWidth = ObtenerGrosorBorde(obj[propiedad])
+      })
+
+    } else if (propiedad.slice(0,10) == 'BordeinfCO') {
+      Array.from(botones).forEach(boton =>{
+        boton.style.borderBottomColor = obj[propiedad]
+      })
+
+    } else if (propiedad.slice(0,10) == 'BordeinfST') {
+      Array.from(botones).forEach(boton =>{
+        boton.style.borderBottomStyle = ObtenerEstiloBorde(obj[propiedad])
+        boton.style.borderBottomWidth = ObtenerGrosorBorde(obj[propiedad])
+      })
+
+    } else if (propiedad.slice(0,10) == 'BordeizqCO') {
+      Array.from(botones).forEach(boton =>{
+        boton.style.borderLeftColor = obj[propiedad]
+      })
+
+    } else if (propiedad.slice(0,10) == 'BordeizqST') {
+      Array.from(botones).forEach(boton =>{
+        boton.style.borderLeftStyle = ObtenerEstiloBorde(obj[propiedad])
+        boton.style.borderLeftWidth = ObtenerGrosorBorde(obj[propiedad])
+      })
+
+    } else if (propiedad.slice(0,10) == 'BordedrcCO') {
+      Array.from(botones).forEach(boton =>{
+        boton.style.borderRightColor = obj[propiedad]
+      })
+
+    } else if (propiedad.slice(0,10) == 'BordedrcST') {
+      Array.from(botones).forEach(boton =>{
+        boton.style.borderRightStyle = ObtenerEstiloBorde(obj[propiedad])
+        boton.style.borderRightWidth = ObtenerGrosorBorde(obj[propiedad])
+      })
+    }
+  }
+
+  function alerta(txt){
+    google.script.run.crearAlerta(txt);
+  }
+
+  function ObtenerGrosorBorde(borde) {
+    switch(borde) {
+      case 'DOTTED': return 'medium';
+      case 'DASHED': return 'medium';
+      case 'SOLID': return 'thin';
+      case 'SOLID_MEDIUM': return 'medium';
+      case 'SOLID_THICK': return 'thick';
+      case 'DOUBLE': return 'medium';
+      default: return 'none';
+    }
+  }
+
+  function ObtenerEstiloBorde(borde) {
+    switch(borde) {
+      case 'DOTTED': return 'dotted';
+      case 'DASHED': return 'dashed';
+      case 'SOLID': return 'solid';
+      case 'SOLID_MEDIUM': return 'solid';
+      case 'SOLID_THICK': return 'solid';
+      case 'DOUBLE': return 'double';
+      default: return 'none';
+    }
+  }
+
+
+  function agregarEstilo(numActual) {
+    console.log('INICIO AGREGAR')
+
+    //sin parametro
+    if(numActual == null) {
+      estiloActual++;
+      numActual = estiloActual;
+    }
+
+
+    //creamos el DIV
+    let div = document.createElement('div');
+    div.id = 'contenedor'+numActual;
+    
+
+    //creamos el boton de aplicar estilo
+    let boton = document.createElement('button');
+    boton.classList.add('estilo'+numActual);
+    boton.textContent = 'Aplicar Estilo '+numActual;
+    boton.style.marginRight = '5px';
+    boton.style.borderWidth = '5px';
+    boton.style.borderRadius = '5px';
+    boton.onclick = () => aplicarEstiloG(numActual);
+
+    //creamos el boton de guardar estilo
+    let botonAgregar = document.createElement('button');
+    botonAgregar.classList.add('estilo'+numActual);
+    botonAgregar.textContent = 'Guardar Estilo '+numActual;
+    botonAgregar.style.marginRight = '5px';
+    botonAgregar.onclick = () => {
+      guardarEstilo(numActual);
+    };
+
+    //creamos el boton de borrar estilo
+    let botonBorrar = document.createElement('button');
+    botonBorrar.classList.add('estilo'+numActual);
+    botonBorrar.textContent = '-';
+    botonBorrar.onclick = () => {
+      console.log('BORRAR ESTILO')
+      document.getElementById('contenedor'+numActual).remove();
+      console.log('se ejecuta el borrado en la lista');
+      console.log('Este es el num antes de la funcion: '+numActual)
+      borrarEstiloLista(numActual);
+    };
+
+    //agregar botones al div
+    div.appendChild(botonAgregar);
+    div.appendChild(boton);
+    div.appendChild(botonBorrar);
+    div.appendChild(document.createElement('br'));
+    div.appendChild(document.createElement('br'));
+
+    //añadirlo al contenedor de estilos
+    document.getElementById('contenedorEstilos').appendChild(div);
+
+  }
+
+  function borrarEstiloLista(num){
+    console.log('Este es el num: ')
+    console.log(num)
+    console.log('Esta es la lista de estilos')
+    google.script.run.imprimirArrayEstilos();
+    google.script.run
+    .withSuccessHandler(function(obj){
+        console.log(obj)
+        alerta('Estilo Borrado Correctamente')
+      })
+    .eliminarEstilos(num);
+
+  }
+
+  function modificarBotones(obj,numEstilo) {
+    let botones = document.getElementsByClassName('estilo'+numEstilo);
+
+    Array.from(botones).forEach(boton => {
+      boton.style.color = obj.colorLetra;
+      boton.style.backgroundColor = obj.colorFondo;
+
+      boton.style.borderTopColor = obj.BordeSupCO;
+      boton.style.borderTopStyle = ObtenerEstiloBorde(obj.BordeSupST);
+      boton.style.borderTopWidth = ObtenerGrosorBorde(obj.BordeSupST);
+
+      boton.style.borderBottomColor = obj.BordeinfCO;
+      boton.style.borderBottomStyle = ObtenerEstiloBorde(obj.BordeinfST);
+      boton.style.borderBottomWidth = ObtenerGrosorBorde(obj.BordeinfST);
+
+      boton.style.borderLeftColor = obj.BordeizqCO;
+      boton.style.borderLeftStyle = ObtenerEstiloBorde(obj.BordeizqST);
+      boton.style.borderLeftWidth = ObtenerGrosorBorde(obj.BordeizqST);
+      
+      boton.style.borderRightColor = obj.BordedrcCO;
+      boton.style.borderRightStyle = ObtenerEstiloBorde(obj.BordedrcST);
+      boton.style.borderRightWidth = ObtenerGrosorBorde(obj.BordedrcST);
+    });
+  }
+
+  function guardarEstilo(numEstilo) {
+    google.script.run
+    .withSuccessHandler(function(obj){
+        console.log('inicio del codigo')
+        console.log(obj,numEstilo)
+        modificarBotones(obj,numEstilo)
+        alerta('Estilo Guardado Correctamente')
+      })
+    .guardarEstilo(numEstilo);
+  };
+
+  function aplicarEstiloG(numEstilo) {
+    google.script.run
+    .withSuccessHandler(function(){
+        alerta('Estilo Aplicado Correctamente')
+      })
+    .aplicarEstiloGuardado(numEstilo);
+  };
+
+
+  function borrarE() {
+    google.script.run.borrarEstilos();
+  };
+
+  function borrarT() {
+    google.script.run.borrarTodo();
+  };
+
+  function traerArrayEstilos() {
+    console.log('inicio funcion traer array estilos')
+    let arrayEstilos = google.script.run
+    .withSuccessHandler((obj) => {
+      console.log(obj)
+      console.log('------------------')
+    })
+    .imprimirArrayEstilos();
+    //let clavesEstilos = arrayEstilos.getKeys();
+    //console.log(clavesEstilos);
+    
+  }
+
+  function borrarAllPropierties() {
+    google.script.run.borrarDatosDiccionario();
+  }
+
+
+
+</script>
